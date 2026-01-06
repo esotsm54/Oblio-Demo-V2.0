@@ -28,7 +28,12 @@ export default function Home() {
   const [threadId, setThreadId] = useState<string | null>(null);
 
   // Explanation Queue Logic
-  const explanationQueueRef = useRef<string[]>([]);
+  // Queue items can be simple explanation string OR a "final" action container
+  type QueueItem =
+    | { type: 'explanation'; text: string }
+    | { type: 'final'; data: any };
+
+  const explanationQueueRef = useRef<QueueItem[]>([]);
   const isProcessingQueueRef = useRef(false);
   const [isThinkingVisible, setIsThinkingVisible] = useState(false);
 
@@ -50,39 +55,51 @@ export default function Home() {
     if (isProcessingQueueRef.current) return;
     isProcessingQueueRef.current = true;
 
+    // Loop until queue empty. Warning: If loading is true but queue empty, we fillers.
+    // BUT we must stop if we encounter a 'final' item, process it, and then likely exit?
+    // Actually, we just consume the queue.
     while (explanationQueueRef.current.length > 0 || isLoadingRef.current) {
-      // If queue has items, consume them
       if (explanationQueueRef.current.length > 0) {
-        const nextExplanation = explanationQueueRef.current.shift();
-        if (nextExplanation) {
-          setThinkingExplanation(nextExplanation);
-          // Wait for 5 seconds
+        const nextItem = explanationQueueRef.current.shift();
+
+        if (nextItem && nextItem.type === 'explanation') {
+          setThinkingExplanation(nextItem.text);
           await new Promise(resolve => setTimeout(resolve, 5000));
+        } else if (nextItem && nextItem.type === 'final') {
+          // Execute the final update
+          const data = nextItem.data;
+          if (data.threadId) {
+            setThreadId(data.threadId);
+          }
+          const newMessages: Message[] = data.content.responses.flatMap((r: any) => {
+            const msgs: Message[] = [];
+            if (r.text) msgs.push({ role: 'assistant', type: 'text', content: r.text });
+            if (r.html) msgs.push({ role: 'assistant', type: 'html', content: r.html });
+            return msgs;
+          });
+          setMessages(prev => [...prev, ...newMessages]);
+
+          // Done. Stop loading state, hide thinking.
+          setLoading(false);
+          isLoadingRef.current = false;
+          setThinkingExplanation(null);
+          // We should probably break effectively, as this is the end.
+          // But let loop natural exit.
         }
       } else if (isLoadingRef.current) {
         // Queue is empty but we are still loading, show a filler
-        // Pick a random filler
         const randomFiller = FILLER_MESSAGES[Math.floor(Math.random() * FILLER_MESSAGES.length)];
         setThinkingExplanation(randomFiller);
-        // Wait for 5 seconds
         await new Promise(resolve => setTimeout(resolve, 5000));
       }
     }
 
     setThinkingExplanation(null);
     isProcessingQueueRef.current = false;
-
-    // If loading is finished, hide the thinking bubble
-    // (We check a ref or state wrapper if needed, but here we rely on the effect below or parent state)
   };
 
-  // Trigger queue processing when item added (invoked manually)
-  const addToQueue = (text: string) => {
-    // If we receive a REAL explanation, we push it.
-    // The loop above will pick it up in the next iteration (priority over filler if we structure it right,
-    // but here it just pushes to end, so it will play after current filler finishes).
-    explanationQueueRef.current.push(text);
-    // processQueue is likely already running, but if not (e.g. startup race), kick it.
+  const addToQueue = (item: QueueItem) => {
+    explanationQueueRef.current.push(item);
     processQueue();
   };
 
@@ -91,11 +108,9 @@ export default function Home() {
     if (loading) {
       processQueue();
     }
-    // Keep thinking visible if loading OR queue has items OR currently showing explanation
     if (loading || explanationQueueRef.current.length > 0 || thinkingExplanation) {
       setIsThinkingVisible(true);
     } else {
-      // Small delay before hiding to prevent flicker if mostly done
       setIsThinkingVisible(false);
     }
   }, [loading, thinkingExplanation]);
@@ -109,7 +124,6 @@ export default function Home() {
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setLoading(true);
-    // Reset queue
     explanationQueueRef.current = [];
     setThinkingExplanation(null);
     setIsThinkingVisible(true);
@@ -145,20 +159,13 @@ export default function Home() {
             const data = JSON.parse(line);
 
             if (data.type === 'explanation') {
-              addToQueue(data.content);
+              addToQueue({ type: 'explanation', text: data.content });
             } else if (data.type === 'final') {
-              if (data.threadId) {
-                setThreadId(data.threadId);
-              }
-              const newMessages: Message[] = data.content.responses.flatMap((r: any) => {
-                const msgs: Message[] = [];
-                if (r.text) msgs.push({ role: 'assistant', type: 'text', content: r.text });
-                if (r.html) msgs.push({ role: 'assistant', type: 'html', content: r.html });
-                return msgs;
-              });
-              setMessages(prev => [...prev, ...newMessages]);
+              // Instead of setting messages immediately, we queue the final action
+              addToQueue({ type: 'final', data: data });
             } else if (data.type === 'error') {
               setMessages(prev => [...prev, { role: 'assistant', type: 'text', content: data.content }]);
+              setLoading(false); // Stop on error
             }
           } catch (e) {
             console.error('Error parsing stream line:', e);
@@ -169,14 +176,14 @@ export default function Home() {
     } catch (error) {
       console.error(error);
       setMessages(prev => [...prev, { role: 'assistant', type: 'text', content: 'Sorry, something went wrong. Please check your connection or API keys.' }]);
-    } finally {
       setLoading(false);
-      // We do NOT plain setThinkingExplanation(null) here, queue processor handles it.
     }
+    // Do NOT set loading(false) in finally, because the queue might still be running.
+    // The 'final' queue item handler will set it to false.
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-slate-50 relative selection:bg-indigo-100 selection:text-indigo-900">
+    <main className="flex min-h-screen flex-col bg-gradient-to-br from-indigo-50 via-white to-cyan-50 relative selection:bg-indigo-100 selection:text-indigo-900">
       {/* Glass Header */}
       <header className="fixed top-0 left-0 right-0 z-20 backdrop-blur-xl bg-white/70 border-b border-indigo-100/50 shadow-sm transition-all duration-300">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -249,7 +256,7 @@ export default function Home() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask Oblio anything..."
-                className="flex-1 p-3 pl-6 bg-transparent border-none focus:ring-0 text-gray-900 placeholder:text-gray-400 font-medium"
+                className="flex-1 p-3 pl-6 bg-transparent border-none outline-none focus:ring-0 text-gray-900 placeholder:text-gray-400 font-medium"
                 disabled={loading}
               />
               <button

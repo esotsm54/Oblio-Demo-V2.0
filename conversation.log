@@ -1349,3 +1349,38 @@ What were the earnings per client
     }
   ]
 }
+
+[2026-01-06T20:13:00.642Z] --- User Message ---
+what wew the earnings
+
+[2026-01-06T20:13:08.795Z] --- Query Creator Response ---
+{
+  "queries": [
+    {
+      "query": "SELECT SUM(amount) as Total_Earnings FROM oblio_ledger.transaction_lines WHERE amount > 0;",
+      "explanation": "This query will sum all the positive transactions in the transaction_lines table to calculate the total earnings."
+    }
+  ],
+  "isDone": true
+}
+
+[2026-01-06T20:13:09.664Z] --- SQL Query Execution ---
+[
+  {
+    "query": "SELECT SUM(amount) as Total_Earnings FROM oblio_ledger.transaction_lines WHERE amount > 0;",
+    "result": [
+      {
+        "total_earnings": "1355592.86"
+      }
+    ]
+  }
+]
+
+[2026-01-06T20:13:18.669Z] --- Final Assistant Response ---
+{
+  "responses": [
+    {
+      "text": "The total earnings were 1,355,592.86."
+    }
+  ]
+}
