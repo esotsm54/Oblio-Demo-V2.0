@@ -1,0 +1,262 @@
+[
+  {
+    "schema": "realtime",
+    "table": "schema_migrations",
+    "rows": 65
+  },
+  {
+    "schema": "realtime",
+    "table": "subscription",
+    "rows": 0
+  },
+  {
+    "schema": "realtime",
+    "table": "messages",
+    "rows": 0
+  },
+  {
+    "schema": "airbyte_internal",
+    "table": "_airbyte_destination_state",
+    "rows": 1
+  },
+  {
+    "schema": "airbyte_internal",
+    "table": "public_raw__stream_ledger",
+    "rows": 241
+  },
+  {
+    "schema": "extensions",
+    "table": "pg_stat_statements_info",
+    "rows": 1
+  },
+  {
+    "schema": "extensions",
+    "table": "pg_stat_statements",
+    "rows": 773
+  },
+  {
+    "schema": "vault",
+    "table": "secrets",
+    "rows": 0
+  },
+  {
+    "schema": "vault",
+    "table": "decrypted_secrets",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "sso_domains",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "saml_providers",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "sso_providers",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "instances",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "schema_migrations",
+    "rows": 71
+  },
+  {
+    "schema": "auth",
+    "table": "refresh_tokens",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "mfa_factors",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "users",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "audit_log_entries",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "saml_relay_states",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "sessions",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "mfa_challenges",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "mfa_amr_claims",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "flow_state",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "identities",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "one_time_tokens",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "oauth_clients",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "oauth_consents",
+    "rows": 0
+  },
+  {
+    "schema": "auth",
+    "table": "oauth_authorizations",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "migrations",
+    "rows": 49
+  },
+  {
+    "schema": "storage",
+    "table": "buckets",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "s3_multipart_uploads",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "s3_multipart_uploads_parts",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "objects",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "prefixes",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "buckets_vectors",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "vector_indexes",
+    "rows": 0
+  },
+  {
+    "schema": "storage",
+    "table": "buckets_analytics",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "transaction_lines",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "transactions",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "accounts",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "employees",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "suppliers",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "customers",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "products_services",
+    "rows": 0
+  },
+  {
+    "schema": "public",
+    "table": "Ledger",
+    "rows": 241
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "customers",
+    "rows": 6
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "products_services",
+    "rows": 11
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "accounts",
+    "rows": 63
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "transactions",
+    "rows": 3245
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "transaction_lines",
+    "rows": 1345
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "employees",
+    "rows": 0
+  },
+  {
+    "schema": "oblio_ledger",
+    "table": "suppliers",
+    "rows": 57
+  }
+]
